@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050713">
+<title>A New Year Surprise — 2027</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050713;color:#fff;font-family:Arial,Helvetica,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 65%,#14213b 0%,#080d20 45%,#03050e 100%);z-index:2;transition:opacity 1s}
+.kicker{letter-spacing:.28em;text-transform:uppercase;font-size:12px;color:#d8c18b;margin-bottom:20px}
+h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(34px,8vw,68px);line-height:1.1;margin:0 0 14px;color:#f7dfa0;text-shadow:0 0 25px #c99a45}
+p{color:#d4d9e7;font-size:clamp(14px,3.5vw,18px);margin:0 0 32px}
+button{border:1px solid #f1d48b;border-radius:999px;padding:17px 28px;background:linear-gradient(135deg,#f6df9c,#b77d27);color:#17101b;font-weight:700;font-size:16px;box-shadow:0 0 30px #d5a84b55;cursor:pointer}
+button:active{transform:scale(.97)}
+#count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font: bold clamp(110px,28vw,230px) Georgia,serif;color:#f9df9a;text-shadow:0 0 35px #f3bd52,0 0 80px #d18c2d;z-index:1}
+#message{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:1;pointer-events:none;padding:20px}
+#year{font: bold clamp(76px,20vw,170px) Georgia,serif;letter-spacing:.04em;color:#ffe4a0;text-shadow:0 0 12px #fff2c0,0 0 35px #eab84e,0 0 80px #b87520}
+#happy{font: bold clamp(24px,6vw,48px) Georgia,serif;letter-spacing:0;color:#fff;text-shadow:0 0 18px #fff,0 0 35px #f5c45e;margin-top:5px}
+#sub{font-size:13px;letter-spacing:.22em;color:#e9d5a4;margin-top:18px}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<section id="intro">
+ <div class="kicker">A little surprise for you</div>
+ <h1>✨ A Special Surprise ✨</h1>
+ <p>Ready to welcome a brand-new year?</p>
+ <button id="open">🎁 Open Your New Year Surprise</button>
+</section>
+<div id="count"></div>
+<div id="message"><div id="year">2027</div><div id="happy">Жаңа жылыңмен, Dilnaz! ❤️</div><div id="sub" style="font-size:clamp(17px,4vw,30px);letter-spacing:.06em;margin-top:14px">HAPPY NEW YEAR, DILNAZ! ✨</div></div>
+<script>
+const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
+let w,h,stars=[],sparks=[],rockets=[],started=false,celebrating=false,last=0;
+function resize(){w=canvas.width=innerWidth*devicePixelRatio;h=canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);w=innerWidth;h=innerHeight;stars=Array.from({length:150},()=>({x:Math.random()*w,y:Math.random()*h*.72,r:Math.random()*1.5+.3,a:Math.random()}))}
+addEventListener('resize',resize);resize();
+function burst(x,y){let colors=['#ffe2a0','#ffffff','#f6bd55','#9cebdc','#ff9caa','#c6a5ff'];let c=colors[Math.floor(Math.random()*colors.length)];for(let i=0;i<95;i++){let a=Math.random()*Math.PI*2,s=Math.random()*4.8+1.1;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:65+Math.random()*40,max:105,c,r:Math.random()*2+1})}}
+function launch(){rockets.push({x:Math.random()*w*.8+w*.1,y:h*.78,tx:Math.random()*w*.8+w*.1,ty:h*(.18+Math.random()*.3),vy:-7-Math.random()*2})}
+function draw(){requestAnimationFrame(draw);ctx.fillStyle='rgba(3,6,17,.25)';ctx.fillRect(0,0,w,h);
+ for(const s of stars){ctx.globalAlpha=.35+.65*Math.abs(Math.sin(Date.now()/900+s.a*8));ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ // distant city and bridge
+ ctx.fillStyle='#08152a';for(let x=0;x<w;x+=35){let bh=35+(Math.sin(x*7)*.5+.5)*85;ctx.fillRect(x,h*.78-bh,27,bh)}
+ ctx.strokeStyle='rgba(100,170,230,.55)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,h*.79);ctx.quadraticCurveTo(w*.5,h*.95,w,h*.79);ctx.stroke();
+ ctx.strokeStyle='rgba(80,150,220,.25)';for(let x=0;x<w;x+=12){ctx.beginPath();ctx.moveTo(x,h*.81);ctx.lineTo(x+Math.random()*22,h*.82+Math.random()*h*.15);ctx.stroke()}
+ for(let r of rockets){r.y+=r.vy;r.vy+=.035;ctx.fillStyle='#ffe4a0';ctx.fillRect(r.x,r.y,3,9);if(r.y<r.ty){burst(r.x,r.y);rockets.splice(rockets.indexOf(r),1)}}
+ for(let p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.992;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.c;ctx.shadowBlur=12;ctx.shadowColor=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}ctx.globalAlpha=1;sparks=sparks.filter(p=>p.life>0);
+ if(celebrating&&Date.now()-last>520){launch();last=Date.now()}
+}
+draw();
+document.getElementById('open').addEventListener('click',()=>{if(started)return;started=true;document.getElementById('intro').style.opacity=0;setTimeout(()=>document.getElementById('intro').style.display='none',1000);let c=document.getElementById('count');c.style.display='flex';let n=3;c.textContent=n;let timer=setInterval(()=>{n--;if(n>0)c.textContent=n;else{clearInterval(timer);c.style.display='none';document.getElementById('message').style.display='flex';celebrating=true;for(let i=0;i<8;i++)setTimeout(()=>burst(Math.random()*w,h*(.2+Math.random()*.3)),i*250)}},1000)});
+</script>
+</body></html>
